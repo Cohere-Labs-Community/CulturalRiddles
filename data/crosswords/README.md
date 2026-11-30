@@ -1,6 +1,6 @@
 # CulturalCrosswords
 
-53 crosswords containing 5,049 clue entries across 42 study language labels and 53 language-country sets. The crosswords were constructed by Poindexter Labs from the crowd-sourced CulturalRiddles corpus provided by Cohere Labs' collaborators.
+55 crosswords containing 5,246 clue entries across 42 study language labels and 55 language-country sets. The crosswords were constructed by Poindexter Labs from the crowd-sourced CulturalRiddles corpus provided by Cohere Labs' collaborators.
 
 ## Content-reviewed public edition
 
@@ -18,12 +18,25 @@ Content notes from the public source dataset are included as `riddle_note`. The 
 
 This public edition differs from the puzzles used in the paper's experiments. Published scores describe the study version and have not been recomputed for these revised layouts. `release_version` identifies this edition; `layout_revision` identifies the three altered layouts. Puzzle and entry IDs remain stable, so numbering gaps in entry IDs are intentional.
 
+## English (Australia) and English (United Kingdom), November 2026
+
+Two crosswords were added after the study, built by Diego Oliveira of Poindexter Labs from the English (Australia) and English (United Kingdom) riddles that joined CulturalRiddles in November 2026:
+
+| Crossword | Puzzle ID | Entries | Source riddles not used |
+|---|---|---:|---|
+| English, Australia | `CW-20261127T200505Z` | 97 | `english_australia_history_012` and `_016` (year answers), `english_australia_kids_world_063` (one-letter answer) |
+| English, UK | `CW-20261127T201119Z` | 100 | none |
+
+They were not part of the CulturalCrosswords experiments, so `hint25` is empty for their entries and `release_version` is `english-australia-uk-2026-11-30`. Their records follow the same fields and language conventions as the other English crosswords and were converted from the delivered `.ipuz` files.
+
+Every entry links to its source riddle. A few Australian clues were lightly edited for the crossword (Australian spelling, punctuation, capitalisation); these are marked `unique_edited_clue` in `source_match_status` and were matched by their unique answer. The `clue` field holds the crossword's wording.
+
 ## Files
 
 - `data/crosswords.parquet`: recommended for the Hugging Face dataset viewer.
 - `data/crosswords.jsonl`: identical records as readable JSON, one crossword per line.
 
-Each record contains the blank and solved matrices, clues, answers, entry coordinates and language conventions. These files are alternative representations of the same 53 puzzles, not separate sets.
+Each record contains the blank and solved matrices, clues, answers, entry coordinates and language conventions. These files are alternative representations of the same 55 puzzles, not separate sets.
 
 ## Adding to the existing Hugging Face dataset
 
@@ -65,7 +78,7 @@ The content review follows [the source repository's corrections list](https://gi
 
 Suggested attribution:
 
-> Crosswords derived from CulturalRiddles by Isaac Saxton-Knight, Gabriel Saxton-Knight, Diego Oliveira, Tidor-Vlad Pricope, Aston Garratt and Jocelyn D'Arcy (Poindexter Labs). Original crossword layouts by Diego Oliveira, constructed with Crossword Compiler 11.51. The Telugu, Belarusian and Mongondow layouts were revised by Poindexter Labs for this content-reviewed release.
+> Crosswords derived from CulturalRiddles by Isaac Saxton-Knight, Gabriel Saxton-Knight, Diego Oliveira, Tidor-Vlad Pricope, Aston Garratt and Jocelyn D'Arcy (Poindexter Labs). Original crossword layouts by Diego Oliveira, constructed with Crossword Compiler 11.51. The Telugu, Belarusian and Mongondow layouts were revised by Poindexter Labs for this content-reviewed release. The English (Australia) and English (United Kingdom) crosswords were added in November 2026.
 
 Please also credit CulturalRiddles and its contributors for the source riddles.
 

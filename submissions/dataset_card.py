@@ -390,7 +390,7 @@ Native speakers labeled each unique (riddle, answer) pair once, so one label can
 
 [Poindexter Labs]({POINDEXTER_HF_URL}) turned riddles from this benchmark into {len(crosswords)} crosswords with {crossword_clues:,} clues, described in [CulturalCrosswords: A Multilingual Benchmark of Answer Constraints and Grid Completion]({CROSSWORDS_PAPER_URL}). Each row is one crossword with its blank and solved grids, clues, answers, and the source riddle each clue came from. The files and a full description of the fields are in the [`crosswords` folder](https://huggingface.co/datasets/{REPO_ID}/tree/main/crosswords).
 
-This is a content-reviewed public edition: clues from riddles removed in our content review were taken out, and three layouts were revised. It therefore differs from the puzzles used in the CulturalCrosswords experiments.
+This is a content-reviewed public edition: clues from riddles removed in our content review were taken out, and three layouts were revised. It therefore differs from the puzzles used in the CulturalCrosswords experiments. The English (Australia) and English (United Kingdom) crosswords were added in November 2026, after those experiments.
 
 Crosswords derived from CulturalRiddles by Isaac Saxton-Knight, Gabriel Saxton-Knight, Diego Oliveira, Tidor-Vlad Pricope, Aston Garratt and Jocelyn D'Arcy (Poindexter Labs). Original crossword layouts by Diego Oliveira, constructed with Crossword Compiler 11.51. The Telugu, Belarusian and Mongondow layouts were revised by Poindexter Labs for this content-reviewed release.
 
