@@ -7,12 +7,16 @@ Run every command from the repository root. No component has a separate Python e
 ```bash
 uv sync --frozen
 uv run --frozen pre-commit install --install-hooks
-uv run --frozen python -m scripts.release_support
 uv run --frozen python -m analysis.run_all
 uv run --frozen python -m analysis.export_dashboard
 uv run --frozen python -m dashboard.compute
 uv run --frozen python -m dashboard.build_static
 ```
+
+For a full release audit, run `uv run --frozen python -m scripts.release_support`
+on the release checkout. This checks entire files and will flag later
+community additions. [Paper analysis](../analysis/README.md) verifies the
+released portion of the append-only corpus files separately.
 
 Open `dashboard/index.html`. Its runtime consumes the exported JSON embedded by the builder, not analysis code or raw Parquet files. Plotly loads from its documented CDN; an offline browser needs that dependency available.
 

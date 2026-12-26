@@ -23,6 +23,7 @@ import pandas as pd
 from wordfreq import zipf_frequency
 
 from analysis.constants import RIDDLES_PATH
+from analysis.corpus import paper_input
 from analysis.difficulty_decomposition.fit_provenance import (
     record_fit_provenance,
     validate_fit_provenance,
@@ -97,9 +98,11 @@ def riddle_features() -> pd.DataFrame:
         features, the categorical ``riddle_form`` and ``answer_kind``, and the
         normalized ``answer_concept``.
     """
-    corpus = pd.read_json(RIDDLES_PATH, lines=True, dtype={"reference_answer_english": str})[
-        ["riddle_id", "riddle_original", "riddle_english", "reference_answer_english"]
-    ].dropna(subset=["riddle_english", "reference_answer_english"])
+    corpus = pd.read_json(
+        paper_input(RIDDLES_PATH), lines=True, dtype={"reference_answer_english": str}
+    )[["riddle_id", "riddle_original", "riddle_english", "reference_answer_english"]].dropna(
+        subset=["riddle_english", "reference_answer_english"]
+    )
     text = corpus["riddle_english"].str.strip()
     surface_form = text.map(classify_form)
     is_question = surface_form.isin(QUESTION_FORMS)

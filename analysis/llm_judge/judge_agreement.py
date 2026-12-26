@@ -20,6 +20,7 @@ import numpy as np
 import polars as pl
 
 from analysis.constants import CORPUS_METADATA_PATH, DERIVED_DIR, SCORED_RESPONSES_PATH
+from analysis.corpus import paper_input
 from analysis.llm_judge.judge_data import (
     JUDGES,
     has_condition,
@@ -83,7 +84,7 @@ def load_sample() -> pl.DataFrame:
     """Load the setting-B pairs with row-level population weights."""
     frame = load_pairs(SETTING)
     weight = pl.col("sampling_weight").cast(pl.Float64)
-    metadata = pl.read_csv(CORPUS_METADATA_PATH).select(
+    metadata = pl.read_csv(paper_input(CORPUS_METADATA_PATH)).select(
         "community", "language_resourcedness", "script_family", "un_m49_subregion"
     )
     return frame.with_columns(

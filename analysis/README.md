@@ -16,6 +16,15 @@ uv run --frozen python -m dashboard.compute
 uv run --frozen python -m dashboard.build_static
 ```
 
+Paper corpus statistics include riddles without recorded model responses.
+For `riddles.jsonl` and `corpus_metadata.csv`, analysis reads the original
+rows identified by the counts and SHA-256 digests in
+[`canonical.json`](../data/manifests/canonical.json). Later communities may
+be appended to both files without entering the paper, even when their
+metadata is complete. Changing or reordering released rows breaks replay.
+Restore the original files from the paper release in a separate checkout
+to reproduce the paper after such edits.
+
 The default analysis reads recorded verdicts and retained R fit summaries.
 It makes no provider calls and doesn't require API credentials. It reads only
 the approved files under `data/`. Missing inputs are errors, not skipped steps.

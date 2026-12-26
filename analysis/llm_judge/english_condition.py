@@ -35,6 +35,7 @@ import orjson
 import polars as pl
 
 from analysis.constants import DERIVED_DIR, ENGLISH_CONDITION_DIR, RIDDLES_PATH
+from analysis.corpus import paper_input
 from analysis.llm_judge.judge_data import JUDGES as JUDGE_MODELS
 from analysis.llm_judge.judge_data import load_verdicts
 from analysis.llm_judge.rater_agreement import cohen_kappa, confusion_counts
@@ -127,7 +128,7 @@ def load_export(path: Path = ENGLISH_EXPORT) -> pl.DataFrame:
         ValueError: If a riddle id is missing from the corpus.
     """
     export = pl.read_parquet(path)
-    corpus = pl.read_ndjson(RIDDLES_PATH, infer_schema_length=None).select(
+    corpus = pl.read_ndjson(paper_input(RIDDLES_PATH), infer_schema_length=None).select(
         "riddle_id",
         pl.col("community").alias("community_id"),
         "topic",
@@ -185,7 +186,7 @@ def validate(frame: pl.DataFrame) -> dict[str, object]:
     Returns:
         Named check results, JSON-serializable.
     """
-    corpus = pl.read_ndjson(RIDDLES_PATH, infer_schema_length=None)
+    corpus = pl.read_ndjson(paper_input(RIDDLES_PATH), infer_schema_length=None)
     in_scope = corpus.filter(pl.col("community").is_in(list(COMMUNITY_IDS.values())))
     answer = pl.col("model_answer").str.to_lowercase()
     riddles = frame.unique("riddle_id")

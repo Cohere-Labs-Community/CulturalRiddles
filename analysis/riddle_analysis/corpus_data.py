@@ -1,20 +1,15 @@
-"""Audit and visualize the complete v0--v2 riddle corpus.
-
-This module reads the canonical JSONL release directly rather than a cached
-spreadsheet export, so every result reflects the current 6,100-riddle corpus.
-"""
+"""Audit and visualize the released paper corpus."""
 
 from __future__ import annotations
 
 import json
 import re
 from pathlib import Path
-from typing import Any
 
 import pandas as pd
 
 from analysis.constants import RIDDLE_ANALYSIS_OUTPUT_DIR, RIDDLES_PATH
-from analysis.corpus import add_corpus_groups, load_corpus_metadata
+from analysis.corpus import add_corpus_groups, load_corpus_metadata, paper_input
 
 DATASET_PATH = RIDDLES_PATH
 TABLE_DIR = RIDDLE_ANALYSIS_OUTPUT_DIR
@@ -125,9 +120,9 @@ UNCLASSIFIED_THEME = "Unclassified"
 
 def load_corpus(path: Path = DATASET_PATH) -> pd.DataFrame:
     """Load the riddle corpus and check it covers exactly the metadata communities."""
-    rows: list[dict[str, Any]] = [
-        json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line
-    ]
+    source = paper_input(path) if path == DATASET_PATH else path.open("rb")
+    with source:
+        rows = [json.loads(line) for line in source if line.strip()]
     df = pd.DataFrame(rows)
     if df["riddle_id"].duplicated().any():
         raise ValueError("Canonical corpus contains duplicate riddle IDs")

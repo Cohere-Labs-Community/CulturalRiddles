@@ -308,3 +308,43 @@ def test_answer_in_riddle_repeated_riddles_and_codes_warn(intake):
 
 def test_community_list_is_current():
     assert app.main(["communities", "--check"]) == 0
+
+
+def test_import_checks_metadata_before_writing_riddles(intake, monkeypatch, capsys):
+    path, _, _, save = intake
+    save()
+    canonical = path.parent / "riddles.jsonl"
+    metadata = path.parent / "metadata.csv"
+    canonical.write_bytes(b"")
+    header = "community,language_code,language,country,country_code,language_family\n"
+    metadata.write_text(header + "orphan,eng,English,Example,XXX,\n")
+    monkeypatch.setattr(app, "CANONICAL", canonical)
+    monkeypatch.setattr(app, "METADATA", metadata)
+    args = ["import", str(path), "--write", "--approved"]
+    before = metadata.read_bytes()
+    assert app.main(args) == 2
+    assert "communities" in capsys.readouterr().err
+    assert canonical.read_bytes() == b""
+    assert metadata.read_bytes() == before
+
+    original = '{"community":"existing","riddle_id":"existing_1","riddle_original":"谜语"}\n'
+    canonical.write_text(original, encoding="utf-8")
+    existing = "existing,eng,English,Example,XXX,NA\n"
+    metadata.write_text(header + existing * 2)
+    assert app.main(args) == 2
+    assert "Duplicate" in capsys.readouterr().err
+    assert len(app.load_rows()) == 1
+
+    metadata.write_text(header + existing)
+    assert app.main(args) == 0
+    assert canonical.read_bytes().startswith(original.encode())
+    assert app.load_rows()[-1]["community"] == "example_country"
+    assert metadata.read_text().startswith(header + existing)
+    assert pd.read_csv(metadata, keep_default_na=False).iloc[-1].to_dict() == {
+        "community": "example_country",
+        "language_code": "eng",
+        "language": "English",
+        "country": "Example country",
+        "country_code": "XXX",
+        "language_family": "",
+    }
