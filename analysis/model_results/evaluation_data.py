@@ -7,6 +7,7 @@ from pathlib import Path
 import pandas as pd
 
 from analysis.constants import MODEL_RESPONSES_PATH, RIDDLES_PATH, SCORED_RESPONSES_PATH
+from analysis.corpus import paper_input
 
 STRICT_SCORE = 3.0
 LENIENT_SCORE = 2.0
@@ -53,7 +54,7 @@ def load_flat_frame(path: Path = SCORED_RESPONSES_PATH, with_judges: bool = True
         ``model_display``, and the ``is_*`` score flags.
     """
     frame = pd.read_parquet(path).rename(columns={"model": "model_name"})
-    riddles = pd.read_json(RIDDLES_PATH, lines=True)[list(RIDDLE_TEXT_COLUMNS)]
+    riddles = pd.read_json(paper_input(RIDDLES_PATH), lines=True)[list(RIDDLE_TEXT_COLUMNS)]
     frame = frame.merge(riddles, on="riddle_id", how="left")
     frame["score"] = frame["score"].astype("float64")
     judged = frame["scorer"].eq("llm_judges")

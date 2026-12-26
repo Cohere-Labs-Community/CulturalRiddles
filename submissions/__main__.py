@@ -177,14 +177,16 @@ def import_submission(args) -> int:
         return 0
     if not args.approved:
         raise ValueError("Import requires --approved after maintainer review.")
-    result = other + incoming
-    CANONICAL.write_text(
-        "".join(json.dumps(r, ensure_ascii=False, separators=(",", ":")) + "\n" for r in result),
-        encoding="utf-8",
-    )
-    community_metadata = pd.read_csv(METADATA, dtype=str, keep_default_na=False).set_index(
-        "community", drop=False
-    )
+    community_metadata = pd.read_csv(METADATA, dtype=str, keep_default_na=False)
+    required = {"community", "language_code", "language", "country", "country_code"}
+    if missing := required.difference(community_metadata.columns):
+        raise ValueError(f"Missing metadata columns: {sorted(missing)}")
+    communities = community_metadata["community"]
+    if communities.duplicated().any() or communities.str.strip().eq("").any():
+        raise ValueError("Duplicate or empty communities in corpus metadata.")
+    if set(communities) != {row["community"] for row in current}:
+        raise ValueError("Corpus and metadata communities differ before import.")
+    community_metadata = community_metadata.set_index("community", drop=False)
     values = {
         "language_code": _text(meta.get("language_code", "")),
         "language": _text(meta.get("language", "")),
@@ -200,6 +202,11 @@ def import_submission(args) -> int:
         new_meta.update({key: value for key, value in values.items() if key in new_meta})
         new_meta["community"] = comm
         community_metadata.loc[comm] = new_meta
+    result = other + incoming
+    CANONICAL.write_text(
+        "".join(json.dumps(r, ensure_ascii=False, separators=(",", ":")) + "\n" for r in result),
+        encoding="utf-8",
+    )
     community_metadata.reset_index(drop=True).to_csv(METADATA, index=False)
     print(f"Wrote {CANONICAL} (fingerprint {fingerprint(result)}).")
     print(f"Updated {METADATA} for {comm}.")

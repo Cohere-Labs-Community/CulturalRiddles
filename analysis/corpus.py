@@ -2,9 +2,17 @@
 
 from __future__ import annotations
 
+import json
+from hashlib import sha256
+from io import BytesIO
+from itertools import islice
+from pathlib import Path
+
 import pandas as pd
 
-from analysis.constants import CORPUS_METADATA_PATH
+from analysis.constants import CORPUS_METADATA_PATH, REPO_ROOT
+
+PAPER_MANIFEST = REPO_ROOT / "data/manifests/canonical.json"
 
 METADATA_COLUMNS: tuple[str, ...] = (
     "community",
@@ -32,9 +40,29 @@ REQUIRED_METADATA_VALUES: tuple[str, ...] = (
 )
 
 
+def paper_input(path: Path) -> BytesIO:
+    """Read the released prefix of an append-only corpus file, failing closed on edits."""
+    manifest = json.loads(PAPER_MANIFEST.read_text(encoding="utf-8"))
+    relative = path.relative_to(REPO_ROOT).as_posix()
+    entries = {item["path"]: item for item in manifest["files"]}
+    if relative not in entries:
+        raise ValueError(f"No paper release entry for {relative}")
+    entry = entries[relative]
+    # The released metadata has one physical line per community plus its header.
+    # Row counts locate the boundary. Only the digest establishes membership.
+    lines = entry["rows"] + int(path.suffix == ".csv")
+    with path.open("rb") as stream:
+        data = b"".join(islice(stream, lines))
+    if sha256(data).hexdigest() != entry["sha256"]:
+        raise ValueError(
+            f"{relative} no longer matches the paper release. Restore the released rows before replay."
+        )
+    return BytesIO(data)
+
+
 def load_corpus_metadata() -> pd.DataFrame:
     """Read and validate the reviewable per-community metadata table."""
-    metadata = pd.read_csv(CORPUS_METADATA_PATH)
+    metadata = pd.read_csv(paper_input(CORPUS_METADATA_PATH))
     if tuple(metadata.columns) != METADATA_COLUMNS:
         raise ValueError(f"Invalid corpus metadata file: {CORPUS_METADATA_PATH}")
     if metadata["community"].duplicated().any() or metadata["community"].isna().any():
